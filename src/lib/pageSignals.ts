@@ -5,7 +5,6 @@ export interface PageSignals {
   cnpjs: string[];
   prices: number[];
   maxPrice?: number;
-  /** Maiores descontos percentuais encontrados (anunciados ou calculados "de/por"). */
   maxDiscount?: number;
   discountEvidence?: string;
   expensiveProducts: string[];
@@ -31,14 +30,12 @@ export function analyzePageText(rawText: string): PageSignals {
   const text = rawText.slice(0, 200_000);
   const lower = stripAccents(text).toLowerCase();
 
-  // Preços: "R$ 1.299,90"
   const prices: number[] = [];
   for (const m of text.matchAll(/R\$\s?(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)/g)) {
     const n = parseBrl(m[1]);
     if (Number.isFinite(n) && n > 0 && n < 10_000_000) prices.push(n);
   }
 
-  // Descontos anunciados: "70% OFF", "80% de desconto"
   let maxDiscount: number | undefined;
   let discountEvidence: string | undefined;
   for (const m of lower.matchAll(/(\d{1,2})\s?%\s?(?:off|de desconto|desconto|desc\b|mais barato)/g)) {
@@ -48,7 +45,6 @@ export function analyzePageText(rawText: string): PageSignals {
       discountEvidence = m[0];
     }
   }
-  // "De R$ 7.999,00 por R$ 1.299,00"
   for (const m of text.matchAll(
     /de:?\s*R\$\s?([\d.,]+)\s*(?:por:?|\||->|→)\s*(?:apenas\s*)?R\$\s?([\d.,]+)/gi,
   )) {

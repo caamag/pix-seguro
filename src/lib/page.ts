@@ -2,14 +2,9 @@ import jsQR from "jsqr";
 import type { PageInfo } from "./types";
 
 export interface ExtractedPage extends PageInfo {
-  /** Códigos Pix copia e cola encontrados no texto ou em campos da página. */
   pixCandidates: string[];
 }
 
-/**
- * Executada DENTRO da aba (via chrome.scripting). Precisa ser autocontida:
- * não pode usar nada de fora desta função.
- */
 function extractFromPage(): ExtractedPage {
   const meta = (sel: string) => document.querySelector<HTMLMetaElement>(sel)?.content?.trim() || undefined;
   const text = (document.body?.innerText ?? "").slice(0, 150_000);
@@ -19,10 +14,10 @@ function extractFromPage(): ExtractedPage {
   const dataAttrs = Array.from(document.querySelectorAll("[data-clipboard-text],[data-pix],[data-code]")).map(
     (el) => el.getAttribute("data-clipboard-text") || el.getAttribute("data-pix") || el.getAttribute("data-code") || "",
   );
-  const pixRe = /000201[\s\S]*?6304[0-9A-Fa-f]{4}/g;
+  const pixRe = /000201[^\r\n]{20,500}?6304[0-9A-Fa-f]{4}/g;
   const candidates = new Set<string>();
   for (const src of [text, ...fieldValues, ...dataAttrs]) {
-    for (const m of src.replace(/\s+/g, "").matchAll(pixRe)) candidates.add(m[0]);
+    for (const m of src.matchAll(pixRe)) candidates.add(m[0]);
   }
   return {
     url: location.href,
@@ -42,7 +37,6 @@ export async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
   return tab;
 }
 
-/** Lê o conteúdo da aba ativa. Retorna null em páginas protegidas (chrome://, Web Store…). */
 export async function readActivePage(): Promise<ExtractedPage | null> {
   const tab = await getActiveTab();
   if (!tab?.id || !tab.url || !/^https?:/.test(tab.url)) return null;
@@ -54,7 +48,6 @@ export async function readActivePage(): Promise<ExtractedPage | null> {
   }
 }
 
-/* --------------------------------- QR Code --------------------------------- */
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -79,7 +72,6 @@ function decodeImage(img: HTMLImageElement, maxSide = 1600): string | null {
   return jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" })?.data ?? null;
 }
 
-/** Decodifica um QR Code a partir de um arquivo de imagem (upload ou colado). */
 export async function decodeQrFromFile(file: Blob): Promise<string | null> {
   const url = URL.createObjectURL(file);
   try {
@@ -89,10 +81,8 @@ export async function decodeQrFromFile(file: Blob): Promise<string | null> {
   }
 }
 
-/** Tira um print da área visível da aba e procura um QR Code nele. */
 export async function decodeQrFromVisibleTab(): Promise<string | null> {
   const dataUrl = await chrome.tabs.captureVisibleTab({ format: "png" });
   const img = await loadImage(dataUrl);
-  // Tenta na resolução cheia e depois reduzida (QRs grandes decodificam melhor reduzidos).
   return decodeImage(img, 4000) ?? decodeImage(img, 1200);
 }

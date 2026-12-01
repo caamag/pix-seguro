@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPix, crc16, detectKeyType, parsePix, PixParseError, validatePixStructure } from "./pix";
 
-// Exemplo oficial do Manual de Padrões para Iniciação do Pix (BCB).
 const BCB_EXAMPLE =
   "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D";
 

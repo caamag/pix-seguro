@@ -1,8 +1,3 @@
-/**
- * Cache persistente com validade (TTL) em chrome.storage.local.
- * Fora da extensão (testes, demo) usa um Map em memória.
- */
-
 interface Entry<T> {
   v: T;
   exp: number;
@@ -36,7 +31,6 @@ export async function cacheSet<T>(key: string, value: T, ttlMs: number): Promise
     try {
       await chrome.storage.local.set({ [key]: entry });
     } catch {
-      /* quota cheia etc.: cache é opcional */
     }
   } else {
     memory.set(key, entry);

@@ -13,7 +13,6 @@ export interface CheckResult {
   details?: CheckDetail[];
 }
 
-/** Informações extraídas da aba aberta pelo script injetado. */
 export interface PageInfo {
   url: string;
   hostname: string;
@@ -33,7 +32,6 @@ export interface CnpjInfo {
   municipio?: string;
   uf?: string;
   atividade?: string;
-  /** API que respondeu (BrasilAPI, Minha Receita, CNPJ.ws). */
   source?: string;
 }
 

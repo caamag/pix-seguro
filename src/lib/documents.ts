@@ -32,7 +32,6 @@ export const formatCpfMasked = (v: string) => {
   return d.length === 11 ? `***.${d.slice(3, 6)}.${d.slice(6, 9)}-**` : v;
 };
 
-/** Encontra CNPJs com dígitos verificadores válidos em um texto. */
 export function findCnpjs(text: string): string[] {
   const found = new Set<string>();
   const re = /(?<!\d)(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})(?!\d)/g;

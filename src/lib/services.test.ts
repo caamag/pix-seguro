@@ -15,7 +15,7 @@ describe("lookupCnpj", () => {
     const info = await lookupCnpj("03007331000141");
     expect(info).toMatchObject({ razaoSocial: "EMPRESA X LTDA", situacao: "ATIVA", source: "Minha Receita" });
     await lookupCnpj("03007331000141");
-    expect(fetchMock).toHaveBeenCalledTimes(2); // 2ª chamada veio do cache
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("404 é definitivo (CNPJ inexistente)", async () => {

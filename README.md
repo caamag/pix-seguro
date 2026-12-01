@@ -60,9 +60,21 @@ A página tem três cenários no topo: **Loja suspeita**, **Loja coerente** e **
 | --- | --- |
 | `npm run build` | Typecheck + build de produção em `dist/` |
 | `npm run dev` | Build em modo watch |
-| `npm test` | Testes unitários (decodificador Pix, heurísticas e veredito) |
+| `npm test` | Todos os testes (lib, service worker e popup) |
+| `npm run test:coverage` | Testes com cobertura — falha se ficar abaixo de 80% |
+| `npm run typecheck` | `tsc -b` (type check do projeto inteiro, incluindo testes) |
+| `npm run check` | Confere se `dist/` é uma extensão completa e se as versões batem |
 | `npm run demo` | Servidor da loja de exemplo |
 | `npm run icons` | Regera os ícones PNG a partir de `assets/logo.webp` |
+
+## CI/CD (GitHub Actions)
+
+| Workflow | Quando roda | O que faz |
+| --- | --- | --- |
+| **CI** (`.github/workflows/ci.yml`) | Push na `main`, pull requests e manualmente | `npx tsc -b` → testes com cobertura mínima de 80% (resumo no job + relatório HTML como artefato) → build e conferência do `dist/` (só roda se os dois anteriores passarem) |
+| **Release** (`.github/workflows/release.yml`) | Tag `v*` (ex.: `git tag v1.1.0 && git push origin v1.1.0`) | Executa o **CI completo**; só se tudo passar, gera `pix-seguro-vX.Y.Z.zip` e cria a release no GitHub |
+
+Antes de cada versão, atualize o número em `package.json` e `public/manifest.json` — a release falha se a tag não bater.
 
 ## Estrutura
 

@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: Type check (tsc -b)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: TypeScript
+        run: npx tsc -b
+
+  test:
+    name: Testes e cobertura (mínimo 80%)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Testes com cobertura
+        run: npm run test:coverage
+      - name: Resumo da cobertura
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          node -e '
+            const t = require("./coverage/coverage-summary.json").total;
+            const row = (k, label) => `| ${label} | ${t[k].pct}% | ${t[k].covered}/${t[k].total} |`;
+            console.log(["### Cobertura de testes", "", "| Métrica | % | Cobertos |", "| --- | --- | --- |",
+              row("lines", "Linhas"), row("statements", "Instruções"), row("functions", "Funções"), row("branches", "Branches")].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar relatório de cobertura
+        if: always() && hashFiles('coverage/index.html') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.sha }}
+          path: coverage/
+          retention-days: 14
+
+  build:
+    name: Build da extensão
+    needs: [typecheck, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npx vite build
+      - name: Conferir build
+        run: node scripts/check-build.mjs
+      - name: Publicar dist como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: pix-seguro-${{ github.sha }}
+          path: dist/
+          retention-days: 14

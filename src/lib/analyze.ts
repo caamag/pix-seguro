@@ -35,7 +35,6 @@ export function describeAge(days: number): string {
   return `${Math.floor(days / 365)} anos`;
 }
 
-/* ------------------------------ checks ------------------------------ */
 
 function checkPixStructure(pix: PixData): CheckResult {
   const issues = validatePixStructure(pix);
@@ -90,10 +89,6 @@ function checkReceiver(pix: PixData): CheckResult {
 export const NAME_CHECK_ID = "nome";
 const NAME_TITLE = "Nome da loja × recebedor";
 
-/**
- * Compara o recebedor do Pix com a loja aberta. Marketplaces e plataformas de
- * pagamento recebem por terceiros, então nesses casos o resultado é só informativo.
- */
 export function checkNameMatch(pix: PixData, page: PageInfo, companies: CnpjInfo[]): CheckResult {
   const domain = registrableDomain(page.hostname) ?? page.hostname;
   const domainLabel = domain.split(".")[0];
@@ -120,7 +115,6 @@ export function checkNameMatch(pix: PixData, page: PageInfo, companies: CnpjInfo
     return { id: NAME_CHECK_ID, title: NAME_TITLE, status: "ok", message: "O nome do recebedor do Pix corresponde à loja aberta.", details };
   }
 
-  // Chave de e-mail no domínio do próprio site (ou do grupo do marketplace) é evidência forte.
   const emailDomain = pix.keyType === "email" ? pix.key?.split("@")[1] : undefined;
   if (emailDomain && sameSiteGroup(emailDomain, page.hostname, registrableDomain)) {
     return {
@@ -363,7 +357,6 @@ function checkDiscounts(signals: PageSignals): CheckResult {
   };
 }
 
-/* ------------------------------ orquestração ------------------------------ */
 
 const PENALTY: Record<CheckResult["status"], number> = {
   danger: 35,

@@ -2,14 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 
-// Build da extensão: gera dist/ pronto para "Carregar sem compactação" no Chrome.
-// O manifest.json e os ícones ficam em public/ e são copiados como estão.
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: "./",
   resolve: {
     alias: {
-      // O package.json da lumio-ui aponta "module" para dist/index.es.js, mas o tsup gera dist/index.js.
       "@cainho_dev/lumio-ui": resolve(__dirname, "node_modules/@cainho_dev/lumio-ui/dist/index.js"),
     },
     dedupe: ["react", "react-dom", "styled-components"],
@@ -26,12 +23,21 @@ export default defineConfig(({ mode }) => ({
         background: resolve(__dirname, "src/background.ts"),
       },
       output: {
-        // O manifest aponta para "background.js", então esse arquivo não pode ter hash.
         entryFileNames: (chunk) => (chunk.name === "background" ? "background.js" : "assets/[name]-[hash].js"),
       },
     },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
+    environment: "jsdom",
+    setupFiles: ["src/test/setup.ts"],
+    server: { deps: { inline: [/lumio-ui/, /styled-components/] } },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      reporter: ["text", "text-summary", "html", "json-summary"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 }));

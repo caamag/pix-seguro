@@ -2,17 +2,14 @@ import { registrableDomain } from "./services";
 
 export interface QrClassification {
   kind: "pix" | "url" | "text";
-  /** Para kind "url": host do link e domínio registrável. */
   host?: string;
   domain?: string;
-  /** O link aponta para o mesmo domínio da aba aberta? */
   sameSite?: boolean;
   intent: "info" | "warning" | "danger";
   title: string;
   message: string;
 }
 
-/** Explica o que é um QR Code que não contém um Pix copia e cola. */
 export function classifyQr(content: string, pageHostname?: string): QrClassification {
   const text = content.trim();
   if (text.startsWith("000201")) {
