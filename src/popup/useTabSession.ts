@@ -16,10 +16,6 @@ import {
 
 const inExtension = () => typeof chrome !== "undefined" && !!chrome.runtime?.id && !!chrome.storage?.session;
 
-/**
- * Liga o popup ao estado salvo da aba ativa: rascunho (código/QR) e análise
- * feita pelo service worker. Fora da extensão (prévia no navegador) roda tudo localmente.
- */
 export function useTabSession() {
   const [tab, setTab] = useState<chrome.tabs.Tab>();
   const [page, setPage] = useState<ExtractedPage | null | undefined>(undefined);
@@ -30,7 +26,6 @@ export function useTabSession() {
   const [now, setNow] = useState(Date.now());
   const draftTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Carrega aba, página e estado salvo.
   useEffect(() => {
     let off: (() => void) | undefined;
     (async () => {
@@ -56,13 +51,13 @@ export function useTabSession() {
       const listener = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
         if (area === "session" && key in changes) setJob(changes[key].newValue as JobState | undefined);
       };
-      chrome.storage.onChanged.addListener(listener);
-      off = () => chrome.storage.onChanged.removeListener(listener);
+      const changed = chrome.storage.onChanged;
+      changed.addListener(listener);
+      off = () => changed.removeListener(listener);
     })();
     return () => off?.();
   }, []);
 
-  // Relógio para detectar análises interrompidas.
   const busy = job?.status === "running";
   useEffect(() => {
     if (!busy) return;
@@ -76,15 +71,18 @@ export function useTabSession() {
       if (!tab?.id || !tab.url || !inExtension()) return;
       const tabId = tab.id;
       const url = tab.url;
+      const session = chrome.storage.session;
       clearTimeout(draftTimer.current);
       draftTimer.current = setTimeout(async () => {
         const key = draftKey(tabId);
-        const prev = ((await chrome.storage.session.get(key))[key] as DraftState | undefined) ?? { url, code: "" };
-        await chrome.storage.session.set({ [key]: { ...prev, url, ...next } });
+        const prev = ((await session.get(key))[key] as DraftState | undefined) ?? { url, code: "" };
+        await session.set({ [key]: { ...prev, url, ...next } });
       }, 250);
     },
     [tab],
   );
+
+  useEffect(() => () => clearTimeout(draftTimer.current), []);
 
   const setCode = (value: string) => {
     setCodeState(value);
@@ -95,11 +93,9 @@ export function useTabSession() {
     persistDraft({ qrInfo: value });
   };
 
-  /** O service worker não responde (ex.: extensão atualizada sem recarregar em chrome://extensions). */
   const [workerMissing, setWorkerMissing] = useState(false);
 
   async function sendToWorker(msg: BackgroundMessage): Promise<boolean> {
-    // O manifest carregado no Chrome só muda ao recarregar a extensão; se não tem "background", não há worker.
     if (!chrome.runtime.getManifest().background) return false;
     try {
       await chrome.runtime.sendMessage(msg);
@@ -136,7 +132,6 @@ export function useTabSession() {
       }
       setWorkerMissing(true);
     }
-    // Sem service worker (ou prévia fora da extensão): roda no próprio popup.
     await runLocally(url, current);
   }
 

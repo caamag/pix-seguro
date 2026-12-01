@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { analyze, type AnalyzeDeps } from "./analyze";
 import { parsePix, validatePixStructure } from "./pix";
 
-// Códigos reais de checkout (sem dados pessoais do comprador).
 const ML =
   "00020126540014br.gov.bcb.pix0132pix_marketplace@mercadolibre.com5204000053039865406159.005802BR5910TGCLOJATGC6008So Paulo62250521mpqrinter1916423804116304F268";
 const SHOPEE =

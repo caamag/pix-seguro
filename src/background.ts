@@ -1,8 +1,3 @@
-/**
- * Service worker da extensão. Executa as verificações (RDAP e CNPJ) fora do popup,
- * para que continuem rodando mesmo se o popup for fechado.
- * O resultado fica salvo por aba em chrome.storage.session.
- */
 import { analyze } from "./lib/analyze";
 import { parsePix } from "./lib/pix";
 import { draftKey, jobKey, type BackgroundMessage, type JobState, type StartJobMessage } from "./lib/tabState";
@@ -10,7 +5,6 @@ import { draftKey, jobKey, type BackgroundMessage, type JobState, type StartJobM
 const controllers = new Map<number, AbortController>();
 
 async function writeJob(tabId: number, job: JobState) {
-  // Só grava se este ainda for o job atual da aba (o usuário pode ter recomeçado).
   const current = (await chrome.storage.session.get(jobKey(tabId)))[jobKey(tabId)] as JobState | undefined;
   if (current && current.id !== job.id) return false;
   await chrome.storage.session.set({ [jobKey(tabId)]: { ...job, heartbeat: Date.now() } });
@@ -32,8 +26,6 @@ async function runJob(msg: StartJobMessage) {
   };
   await chrome.storage.session.set({ [jobKey(tabId)]: job });
 
-  // Chamadas periódicas a APIs da extensão mantêm o service worker vivo
-  // e servem de "sinal de vida" para o popup.
   const keepAlive = setInterval(() => void writeJob(tabId, job), 15_000);
 
   try {
@@ -63,7 +55,6 @@ chrome.runtime.onMessage.addListener((msg: BackgroundMessage, _sender, sendRespo
   return false;
 });
 
-// Limpa o estado de abas fechadas.
 chrome.tabs.onRemoved.addListener((tabId) => {
   controllers.get(tabId)?.abort();
   controllers.delete(tabId);

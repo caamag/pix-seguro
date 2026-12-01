@@ -31,8 +31,6 @@ async function fetchJson<T>(url: string): Promise<{ status: number; data?: T }> 
   }
 }
 
-/* ----------------------------- RDAP / WHOIS ----------------------------- */
-
 export interface DomainInfo {
   domain: string;
   registeredAt?: Date;
@@ -47,7 +45,6 @@ interface RdapResponse {
   entities?: { roles?: string[]; vcardArray?: [string, [string, object, string, string][]] }[];
 }
 
-/** Domínio registrável (ex.: loja.exemplo.com.br → exemplo.com.br). */
 export function registrableDomain(hostname: string): string | null {
   return getDomain(hostname, { allowPrivateDomains: false }) ?? null;
 }
@@ -120,10 +117,6 @@ type CachedDomain = Omit<DomainInfo, "registeredAt" | "updatedAt" | "expiresAt">
   expiresAt?: string;
 };
 
-/**
- * Consulta a data de registro do domínio via RDAP (com cache de 24h).
- * .br → Registro.br; demais TLDs → servidor indicado pela IANA, com rdap.org como reserva.
- */
 export async function lookupDomain(domain: string): Promise<DomainInfo | null> {
   const key = `rdap:${domain}`;
   const cached = await cacheGet<CachedDomain | null>(key);
@@ -148,9 +141,6 @@ export async function lookupDomain(domain: string): Promise<DomainInfo | null> {
   return info;
 }
 
-/* --------------------------------- CNPJ --------------------------------- */
-
-/** Formato usado pela BrasilAPI e pela Minha Receita (mesmo esquema). */
 interface MinhaReceitaCnpj {
   razao_social: string;
   nome_fantasia?: string;
@@ -194,7 +184,6 @@ const fromMinhaReceita = (source: string) => (raw: unknown, cnpj: string): CnpjI
   };
 };
 
-/** Ordem de consulta: se uma falhar (limite 429, fora do ar), tenta a próxima. */
 export const CNPJ_PROVIDERS: CnpjProvider[] = [
   { name: "BrasilAPI", url: (c) => `https://brasilapi.com.br/api/cnpj/v1/${c}`, map: fromMinhaReceita("BrasilAPI") },
   { name: "Minha Receita", url: (c) => `https://minhareceita.org/${c}`, map: fromMinhaReceita("Minha Receita") },
@@ -226,7 +215,6 @@ async function fetchCnpj(cnpj: string): Promise<CnpjInfo | null> {
   for (const p of CNPJ_PROVIDERS) {
     try {
       const { status, data } = await fetchJson<unknown>(p.url(cnpj));
-      // 404/400 é resposta definitiva: o CNPJ não existe na base da Receita.
       if (status === 404 || status === 400) return null;
       if (data) return p.map(data, cnpj);
       errors.push(new HttpError(status, p.name).message);
@@ -237,11 +225,6 @@ async function fetchCnpj(cnpj: string): Promise<CnpjInfo | null> {
   throw new Error(errors.join(" · "));
 }
 
-/**
- * Retorna os dados do CNPJ ou `null` se não existir.
- * Usa cache persistente (7 dias) e deduplica consultas simultâneas.
- * Lança erro só se todos os provedores falharem.
- */
 export async function lookupCnpj(cnpj: string): Promise<CnpjInfo | null> {
   const key = `cnpj:${cnpj}`;
   const cached = await cacheGet<CnpjInfo | null>(key);

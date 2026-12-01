@@ -1,5 +1,3 @@
-// Gera os ícones PNG da extensão a partir de assets/logo.webp
-// (recorta a margem transparente e redimensiona).
 import sharp from "sharp";
 import { mkdirSync } from "node:fs";
 

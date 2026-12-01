@@ -1,4 +1,3 @@
-/** Utilitários de normalização e comparação de nomes. */
 
 const STOPWORDS = new Set([
   "LTDA", "ME", "EPP", "EIRELI", "SA", "S", "A", "MEI", "SLU", "CIA", "COMERCIO", "COMERCIAL",
@@ -19,11 +18,6 @@ export const significantTokens = (s: string) =>
 
 export const compact = (s: string) => normalizeName(s).replace(/ /g, "");
 
-/**
- * Mede o quanto o nome do recebedor (limitado a 25 caracteres no Pix, então
- * pode vir cortado) aparece nas referências da loja (título, domínio, razão social…).
- * Retorna 0 a 1.
- */
 export function nameMatchScore(merchantName: string, references: string[]): number {
   const tokens = significantTokens(merchantName);
   if (!tokens.length) return 0;
@@ -42,14 +36,12 @@ export function nameMatchScore(merchantName: string, references: string[]): numb
     const hit =
       refTokens.includes(t) ||
       (t.length >= 4 && refsCompact.some((r) => r.includes(t))) ||
-      // último token pode ter sido truncado pelo limite de 25 caracteres
       (isLast && t.length >= 3 && refTokens.some((r) => r.startsWith(t)));
     if (hit) matched++;
   });
   return matched / tokens.length;
 }
 
-/** Intermediadores de pagamento comuns que aparecem como recebedor do Pix. */
 const GATEWAYS = [
   "MERCADO PAGO", "MERCADOPAGO", "PAGSEGURO", "PAGBANK", "PAGAR ME", "PAGARME", "EBANX", "ASAAS",
   "IUGU", "STONE", "CIELO", "GETNET", "ADYEN", "STRIPE", "PICPAY", "VINDI", "APPMAX", "YAPAY",
@@ -62,7 +54,6 @@ export function detectGateway(merchantName: string): string | undefined {
   return GATEWAYS.find((g) => n.includes(g) || compact(n).includes(g.replace(/ /g, "")));
 }
 
-/** Marketplaces: o site intermedia vendas de vários lojistas. Nome → domínios do grupo. */
 const MARKETPLACES: { name: string; domains: string[] }[] = [
   { name: "Mercado Livre", domains: ["mercadolivre.com.br", "mercadolivre.com", "mercadolibre.com", "mercadopago.com.br", "mercadopago.com"] },
   { name: "Shopee", domains: ["shopee.com.br", "shopee.com"] },
@@ -95,7 +86,6 @@ export function detectMarketplace(hostname: string): string | undefined {
   return marketplaceOf(hostname)?.name;
 }
 
-/** Os dois hosts são do mesmo site ou do mesmo grupo de marketplace? (ex.: mercadolibre.com × mercadolivre.com.br) */
 export function sameSiteGroup(hostA: string, hostB: string, registrable: (h: string) => string | null): boolean {
   const a = registrable(hostA.toLowerCase());
   const b = registrable(hostB.toLowerCase());
@@ -104,7 +94,6 @@ export function sameSiteGroup(hostA: string, hostB: string, registrable: (h: str
   return !!ma && ma === marketplaceOf(hostB);
 }
 
-/** Converte "1.299,90" / "1299.90" em número. */
 export function parseBrl(value: string): number {
   const v = value.trim();
   if (/,\d{1,2}$/.test(v)) return Number(v.replace(/\./g, "").replace(",", "."));

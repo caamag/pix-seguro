@@ -1,8 +1,3 @@
-/**
- * Decodificador do BR Code (Pix "copia e cola"), baseado no padrão EMV® QRCPS-MPM
- * e no Manual de Padrões para Iniciação do Pix do Banco Central.
- */
-
 import { isValidCnpj, isValidCpf, onlyDigits } from "./documents";
 
 export interface TlvField {
@@ -16,14 +11,12 @@ export type PixKeyType = "cpf" | "cnpj" | "email" | "telefone" | "aleatoria" | "
 export interface PixData {
   raw: string;
   payloadFormat: string;
-  /** "11" = estático (reutilizável), "12" = dinâmico (uso único). */
   pointOfInitiation?: string;
   isDynamic: boolean;
   gui: string;
   key?: string;
   keyType?: PixKeyType;
   description?: string;
-  /** URL do payload JSON (Pix dinâmico/cobrança). */
   locationUrl?: string;
   merchantCategoryCode?: string;
   currency?: string;
@@ -39,7 +32,6 @@ export interface PixData {
 
 export class PixParseError extends Error {}
 
-/** CRC16-CCITT-FALSE (poly 0x1021, init 0xFFFF) — usado no campo 63 do BR Code. */
 export function crc16(payload: string): string {
   let crc = 0xffff;
   const bytes = new TextEncoder().encode(payload);
@@ -52,7 +44,6 @@ export function crc16(payload: string): string {
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
-/** Lê campos TLV (ID de 2 dígitos + tamanho de 2 dígitos + valor). */
 export function parseTlv(input: string): TlvField[] {
   const fields: TlvField[] = [];
   let i = 0;
@@ -88,7 +79,6 @@ export function detectKeyType(key: string): PixKeyType {
   return "desconhecida";
 }
 
-/** Limpa o texto colado (quebras de linha, espaços nas pontas). */
 export function normalizePixInput(input: string): string {
   return input.replace(/[\r\n\t]/g, "").trim();
 }
@@ -111,7 +101,6 @@ export function parsePix(input: string): PixData {
   const crcComputed = crc16(raw.slice(0, raw.length - 4));
   const crc = last.value.toUpperCase();
 
-  // Campo de conta do recebedor: IDs 26 a 51, GUI "br.gov.bcb.pix".
   let gui = "";
   let account: TlvField[] | undefined;
   for (const f of fields) {
@@ -126,7 +115,6 @@ export function parsePix(input: string): PixData {
           break;
         }
       } catch {
-        /* ignora campos que não sejam TLV */
       }
     }
   }
@@ -142,7 +130,6 @@ export function parsePix(input: string): PixData {
     try {
       txid = get(parseTlv(additional), "05");
     } catch {
-      /* campo adicional malformado: ignora */
     }
   }
 
@@ -182,7 +169,6 @@ export interface PixValidationIssue {
   message: string;
 }
 
-/** Verificações estruturais do código já decodificado. */
 export function validatePixStructure(pix: PixData): PixValidationIssue[] {
   const issues: PixValidationIssue[] = [];
   if (pix.crc !== pix.crcComputed) {
@@ -190,9 +176,6 @@ export function validatePixStructure(pix: PixData): PixValidationIssue[] {
       level: "danger",
       message: `CRC inválido (código traz ${pix.crc}, o correto seria ${pix.crcComputed}). O código foi alterado ou está corrompido.`,
     });
-  }
-  if (pix.payloadFormat !== "01") {
-    issues.push({ level: "danger", message: "Versão do payload diferente de 01." });
   }
   if (!pix.key && !pix.locationUrl) {
     issues.push({ level: "danger", message: "O código não possui chave Pix nem URL de cobrança." });
@@ -212,7 +195,6 @@ export function validatePixStructure(pix: PixData): PixValidationIssue[] {
   return issues;
 }
 
-/** Monta um BR Code estático — usado nos testes e na loja de exemplo. */
 export function buildPix(opts: {
   key: string;
   merchantName: string;

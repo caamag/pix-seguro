@@ -5,7 +5,6 @@ type Scenario = "golpe" | "legitima" | "adulterado";
 const scenario = (new URLSearchParams(location.search).get("cenario") as Scenario) || "golpe";
 document.querySelectorAll<HTMLAnchorElement>(".demo-bar a").forEach((a) => a.classList.toggle("active", a.dataset.c === scenario));
 
-// Dados 100% fictícios. O CNPJ 98.765.432/0001-98 tem dígitos válidos, mas não existe na Receita (a consulta retorna "não encontrado").
 const stores = {
   golpe: {
     name: "MEGA OFERTAS SHOP",
@@ -31,7 +30,6 @@ const stores = {
   },
 };
 const base = scenario === "adulterado" ? stores.legitima : stores[scenario];
-// "Adulterado": golpista trocou o nome do recebedor sem recalcular o CRC.
 const pix = scenario === "adulterado" ? base.pix.replace("TECNO MAIS ELETRONICOS", "MARCOS SOUZA LIMA     ") : base.pix;
 
 document.title = `${base.name} — Checkout`;

@@ -307,7 +307,6 @@ export function App() {
   );
 }
 
-/** Explica, antes dos resultados, como usar as informações para decidir. */
 function ResultGuide() {
   return (
     <Alert intent="info" variant="outline" title="Como usar este resultado">

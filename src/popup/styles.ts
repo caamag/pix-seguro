@@ -1,7 +1,6 @@
 import styled, { createGlobalStyle, type DefaultTheme } from "styled-components";
 import type { LumioTheme } from "@cainho_dev/lumio-ui";
 
-/** O Lumio guarda o tema em `theme.lumio` dentro do ThemeProvider do styled-components. */
 export const lumio = (p: { theme: DefaultTheme }) => (p.theme as unknown as { lumio: LumioTheme }).lumio;
 
 export const GlobalStyle = createGlobalStyle`
