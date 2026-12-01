@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "demo", "runtimeExecutable": "npm", "runtimeArgs": ["run", "demo"], "port": 5180 },
+    { "name": "popup-preview", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "5181"], "port": 5181 }
+  ]
+}

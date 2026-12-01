@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Pix Seguro",
+  "short_name": "Pix Seguro",
+  "version": "1.0.0",
+  "description": "Verifique se um código Pix ou QR Code é seguro antes de pagar: nome do recebedor, idade do domínio, CNPJ e sinais de golpe.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pix Seguro — verificar código Pix",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://brasilapi.com.br/*",
+    "https://minhareceita.org/*",
+    "https://publica.cnpj.ws/*",
+    "https://rdap.registro.br/*",
+    "https://data.iana.org/*",
+    "https://rdap.org/*"
+  ],
+  "minimum_chrome_version": "120",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

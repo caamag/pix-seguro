@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loja de exemplo — Pix Seguro</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background: #f4f5f8; color: #1f2430; }
+      .demo-bar { background: #1f2430; color: #fff; padding: 10px 16px; font-size: 14px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .demo-bar a { color: #c4b5fd; }
+      .demo-bar a.active { color: #fff; font-weight: 700; text-decoration: none; }
+      header.store { background: var(--brand); color: #fff; padding: 18px 24px; font-size: 22px; font-weight: 800; }
+      main { max-width: 880px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 320px; gap: 24px; }
+      @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+      .card { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+      .old { text-decoration: line-through; color: #888; }
+      .price { font-size: 30px; font-weight: 800; color: var(--brand); }
+      .badge { display: inline-block; background: #e11d48; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; }
+      #qr { display: block; margin: 12px auto; }
+      textarea { width: 100%; font-family: monospace; font-size: 11px; height: 90px; }
+      footer { text-align: center; font-size: 13px; color: #666; padding: 24px; }
+      .product-img { height: 220px; border-radius: 12px; background: linear-gradient(135deg,#dfe3ea,#f8f9fb); display:grid; place-items:center; font-size: 64px; }
+    </style>
+  </head>
+  <body>
+    <div class="demo-bar">
+      <strong>Pix Seguro · loja de exemplo</strong>
+      <span>Cenário:</span>
+      <a href="?cenario=golpe" data-c="golpe">Loja suspeita</a>
+      <a href="?cenario=legitima" data-c="legitima">Loja coerente</a>
+      <a href="?cenario=adulterado" data-c="adulterado">Código adulterado</a>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
